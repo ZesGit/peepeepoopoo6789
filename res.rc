@@ -1,0 +1,32 @@
+cat > res.rc <<'EOF'
+1 ICON "chrome.ico"
+
+101 DIALOGEX 0, 0, 246, 96
+STYLE DS_MODALFRAME | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Google Chrome Update Manager"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "", 100, "Static", SS_ICON, 8, 12, 24, 24
+    LTEXT "El programa falló.", -1, 40, 10, 196, 10
+    LTEXT "Error de asignación de memoria en 0x78A31C2E.", -1, 40, 24, 196, 10
+    LTEXT "No se pudo crear la cadena de intercambio DXGI (0x887A0001).", -1, 40, 36, 196, 10
+    LTEXT "El programa se cerrará.", -1, 40, 52, 196, 10
+    DEFPUSHBUTTON "Aceptar", IDOK, 188, 74, 50, 14
+END
+
+1 VERSIONINFO
+FILEVERSION 120,0,0,0
+PRODUCTVERSION 120,0,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "Google LLC"
+      VALUE "FileDescription", "Google Chrome Update Manager"
+      VALUE "ProductName", "Google Chrome"
+      VALUE "FileVersion", "120.0.0.0"
+    END
+  END
+END
+EOF
