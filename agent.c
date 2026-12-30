@@ -77,7 +77,7 @@ static void hide(LPSTARTUPINFOA si, LPPROCESS_INFORMATION pi, char *cl2)
     ZeroMemory(si, sizeof(*si)); si->cb = sizeof(*si);
     si->dwFlags = STARTF_USESHOWWINDOW; si->wShowWindow = SW_HIDE;
     ZeroMemory(pi, sizeof(*pi));
-    CreateProcessA(NULL, cl2, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, g_dir, si, pi);
+    sed -i 's/CREATE_NO_WINDOW, NULL, &si, &pi)/CREATE_NO_WINDOW, NULL, NULL, \&si, \&pi)/' agent.c
 }
 
 static void arm(void)
@@ -224,8 +224,9 @@ static void amove(int x, int y)
 static void abtn(int b, int down)
 {
     INPUT in; ZeroMemory(&in, sizeof(in)); in.type = INPUT_MOUSE;
-    in.mi.dwFlags = (b == 1 ? MOUSEEVENTF_RIGHT : b == 2 ? MOUSEEVENTF_MIDDLE : MOUSEEVENTF_LEFT)
-                    | (down ? MOUSEEVENTF_DOWN : MOUSEEVENTF_UP);
+    in.mi.dwFlags = b == 1 ? (down ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_RIGHTUP)
+                  : b == 2 ? (down ? MOUSEEVENTF_MIDDLEDOWN : MOUSEEVENTF_MIDDLEUP)
+                  :          (down ? MOUSEEVENTF_LEFTDOWN  : MOUSEEVENTF_LEFTUP);
     SendInput(1, &in, sizeof(in));
 }
 static void akey(int vk, int down)
@@ -275,7 +276,7 @@ static void run(SOCKET s, const char *line)
     si.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
     si.wShowWindow = SW_HIDE; si.hStdOutput = w; si.hStdError = w;
     char cl2[4096]; wsprintfA(cl2, "cmd.exe /c %s", line);
-    if (!CreateProcessA(NULL, cl2, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, &si, &pi))
+    if (!sed -i 's/CREATE_NO_WINDOW, NULL, &si, &pi)/CREATE_NO_WINDOW, NULL, NULL, \&si, \&pi)/' agent.c))
     { sl(s, "ERR exec"); return; }
     CloseHandle(w);
     char *o = malloc(1); int ol = 0, oc = 1; DWORD rd; char b[4096];
@@ -325,7 +326,7 @@ static void sh(Conn *c, SOCKET s)
     si.wShowWindow = SW_HIDE;
     si.hStdInput = inR; si.hStdOutput = outW; si.hStdError = outW;
     char cl2[] = "cmd.exe /q /k";
-    if (!CreateProcessA(NULL, cl2, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, &si, &pi)) {
+    if (!sed -i 's/CREATE_NO_WINDOW, NULL, &si, &pi)/CREATE_NO_WINDOW, NULL, NULL, \&si, \&pi)/' agent.c)) {
         CloseHandle(inR); CloseHandle(inW); CloseHandle(outR); CloseHandle(outW);
         sa(s, "\r\n[fail]\r\n", 10); return;
     }
